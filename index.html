@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f6">
+<title>Picola - Photo Collage</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #faf9f6;
+  color: #33332f;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+header {
+  padding: 25px 22px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-family: Georgia, serif; font-size: 29px; letter-spacing: 1px; }
+.tagline { color: #99958c; font-size: 11px; margin-top: 4px; }
+main { padding: 12px 20px 40px; max-width: 520px; margin: auto; }
+h2 { font-size: 21px; font-weight: 500; margin: 12px 0 6px; }
+.sub { color: #99958c; font-size: 13px; margin-bottom: 20px; }
+.preview {
+  background: #eeeae2;
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+}
+.section { margin: 23px 0; }
+.label { font-size: 13px; margin-bottom: 11px; font-weight: 600; }
+button, .upload {
+  border: 1px solid #dedbd3;
+  background: white;
+  color: #45443f;
+  padding: 12px 15px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+button.active {
+  background: #e8e2d7;
+  border-color: #b9ad9b;
+}
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.upload {
+  display: block;
+  text-align: center;
+  padding: 17px;
+  border-style: dashed;
+  color: #777168;
+}
+input[type=file] { display: none; }
+input[type=text] {
+  width: 100%;
+  border: 1px solid #dedbd3;
+  border-radius: 5px;
+  padding: 13px;
+  font-size: 14px;
+  background: white;
+}
+.colors { display: flex; gap: 12px; }
+.color {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid white;
+  outline: 1px solid #ddd;
+  padding: 0;
+}
+.primary {
+  width: 100%;
+  background: #383831;
+  color: white;
+  border: 0;
+  padding: 16px;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.note { color: #99958c; font-size: 11px; text-align: center; margin-top: 16px; }
+#count { font-size: 12px; color: #99958c; margin-top: 9px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Picola.</div>
+    <div class="tagline">Everyday moments, beautifully collected.</div>
+  </div>
+</header>
+
+<main>
+  <h2>Make your memories.</h2>
+  <div class="sub">お気に入りの写真を、ひとつの作品に。</div>
+
+  <div class="preview">
+    <canvas id="canvas" width="900" height="1100"></canvas>
+  </div>
+
+  <div class="section">
+    <div class="label">01 / 写真を選ぶ</div>
+    <label class="upload" for="photos">＋ 写真を追加する</label>
+    <input id="photos" type="file" accept="image/*" multiple>
+    <div id="count">写真は最大9枚まで選択できます。</div>
+  </div>
+
+  <div class="section">
+    <div class="label">02 / レイアウト</div>
+    <div class="buttons">
+      <button class="active" data-layout="2">2枚</button>
+      <button data-layout="3">3枚</button>
+      <button data-layout="4">4枚</button>
+      <button data-layout="6">6枚</button>
+      <button data-layout="9">9枚</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">03 / 背景カラー</div>
+    <div class="colors">
+      <button class="color active" style="background:#ffffff" data-color="#ffffff"></button>
+      <button class="color" style="background:#eee8df" data-color="#eee8df"></button>
+      <button class="color" style="background:#e8e9e3" data-color="#e8e9e3"></button>
+      <button class="color" style="background:#eadfe0" data-color="#eadfe0"></button>
+      <button class="color" style="background:#dedbd2" data-color="#dedbd2"></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">04 / 文字を入れる</div>
+    <input type="text" id="caption" placeholder="例：My favorite days">
+  </div>
+
+  <div class="section">
+    <div class="label">05 / スタンプ</div>
+    <div class="buttons">
+      <button class="stamp" data-stamp="">なし</button>
+      <button class="stamp active" data-stamp="♡">♡</button>
+      <button class="stamp" data-stamp="✳">✳</button>
+      <button class="stamp" data-stamp="☆">☆</button>
+      <button class="stamp" data-stamp="☁">☁</button>
+      <button class="stamp" data-stamp="✿">✿</button>
+    </div>
+  </div>
+
+  <button class="primary" id="save">画像を保存する ↓</button>
+  <button class="primary" id="share" style="background:#827d72">共有する ↗</button>
+  <div class="note">Picola. / Create your own little memories.</div>
+</main>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const photosInput = document.getElementById("photos");
+const captionInput = document.getElementById("caption");
+
+let photos = [];
+let layout = 2;
+let bg = "#ffffff";
+let stamp = "♡";
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const margin = 45;
+  const gap = 16;
+  const captionSpace = 120;
+  const availableH = H - margin * 2 - captionSpace;
+  const cols = layout === 2 || layout === 3 ? 2 :
+               layout === 4 || layout === 6 ? 2 : 3;
+  const rows = Math.ceil(layout / cols);
+  const cellW = (W - margin * 2 - gap * (cols - 1)) / cols;
+  const cellH = (availableH - gap * (rows - 1)) / rows;
+
+  for (let i = 0; i < layout; i++) {
+    const x = margin + (i % cols) * (cellW + gap);
+    const y = margin + Math.floor(i / cols) * (cellH + gap);
+
+    ctx.fillStyle = "#eeeae2";
+    ctx.fillRect(x, y, cellW, cellH);
+
+    if (photos[i]) {
+      const img = photos[i];
+      const scale = Math.max(cellW / img.width, cellH / img.height);
+      const sw = cellW / scale;
+      const sh = cellH / scale;
+      const sx = (img.width - sw) / 2;
+      const sy = (img.height - sh) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, cellW, cellH);
+      ctx.clip();
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, cellW, cellH);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#b7b0a4";
+      ctx.font = "25px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("+", x + cellW / 2, y + cellH / 2 + 8);
+    }
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#45443f";
+  ctx.font = "38px Georgia, serif";
+  ctx.fillText(captionInput.value || "My memories", W / 2, H - 72);
+
+  ctx.font = "40px sans-serif";
+  ctx.fillText(stamp, W - 90, H - 25);
+}
+
+photosInput.addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files).slice(0, 9);
+  photos = await Promise.all(files.map(file => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = URL.createObjectURL(file);
+  })));
+  photos = photos.filter(Boolean);
+  document.getElementById("count").textContent =
+    photos.length + "枚の写真を選択中";
+  draw();
+});
+
+document.querySelectorAll("[data-layout]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    layout = Number(btn.dataset.layout);
+    document.querySelectorAll("[data-layout]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    draw();
+  });
+});
+
+document.querySelectorAll("[data-color]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    bg = btn.dataset.color;
+    document.querySelectorAll("[data-color]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    draw();
+  });
+});
+
+document.querySelectorAll("[data-stamp]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    stamp = btn.dataset.stamp;
+    document.querySelectorAll("[data-stamp]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    draw();
+  });
+});
+
+captionInput.addEventListener("input", draw);
+
+function makeImage() {
+  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+
+document.getElementById("save").addEventListener("click", async () => {
+  const blob = await makeImage();
+  if (!blob) return alert("画像を作成できませんでした。");
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Picola-collage.png";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.getElementById("share").addEventListener("click", async () => {
+  const blob = await makeImage();
+  if (!blob) return alert("画像を作成できませんでした。");
+  const file = new File([blob], "Picola.png", {type:"image/png"});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try {
+      await navigator.share({files:[file], title:"Picola"});
+    } catch (e) {
+      if (e.name !== "AbortError") alert("共有できませんでした。");
+    }
+  } else {
+    alert("この環境ではファイル共有に対応していません。画像保存をお試しください。");
+  }
+});
+
+draw();
+</script>
+</body>
+</html>
