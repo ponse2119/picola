@@ -163,13 +163,26 @@ const ctx = canvas.getContext("2d");
 const photosInput = document.getElementById("photos");
 const captionInput = document.getElementById("caption");
 
+
 let photos = [];
 let layout = 2;
 let bg = "#ffffff";
 let stamp = "♡";
 
+// 写真ごとの編集情報
+let photoTransforms = [];
+let selectedPhotoIndex = -1;
+
+// タッチ操作の管理
+let activePointers = new Map();
+let gesture = null;
+
+
+
 function draw() {
-  const W = canvas.width, H = canvas.height;
+  const W = canvas.width;
+  const H = canvas.height;
+
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -177,8 +190,10 @@ function draw() {
   const gap = 16;
   const captionSpace = 120;
   const availableH = H - margin * 2 - captionSpace;
+
   const cols = layout === 2 || layout === 3 ? 2 :
                layout === 4 || layout === 6 ? 2 : 3;
+
   const rows = Math.ceil(layout / cols);
   const cellW = (W - margin * 2 - gap * (cols - 1)) / cols;
   const cellH = (availableH - gap * (rows - 1)) / rows;
@@ -192,17 +207,45 @@ function draw() {
 
     if (photos[i]) {
       const img = photos[i];
-      const scale = Math.max(cellW / img.width, cellH / img.height);
-      const sw = cellW / scale;
-      const sh = cellH / scale;
-      const sx = (img.width - sw) / 2;
-      const sy = (img.height - sh) / 2;
+
+      if (!photoTransforms[i]) {
+        photoTransforms[i] = { x: 0, y: 0, scale: 1 };
+      }
+
+      const t = photoTransforms[i];
+
+      const baseScale = Math.max(
+        cellW / img.width,
+        cellH / img.height
+      );
+
+      const scale = baseScale * t.scale;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, cellW, cellH);
       ctx.clip();
-      ctx.drawImage(img, sx, sy, sw, sh, x, y, cellW, cellH);
+
+      ctx.drawImage(
+        img,
+        x + (cellW - drawW) / 2 + t.x,
+        y + (cellH - drawH) / 2 + t.y,
+        drawW,
+        drawH
+      );
+
       ctx.restore();
+
+      // 選択中の写真を枠で表示
+      if (selectedPhotoIndex === i) {
+        ctx.save();
+        ctx.strokeStyle = "#8c8172";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(x, y, cellW, cellH);
+        ctx.restore();
+      }
     } else {
       ctx.fillStyle = "#b7b0a4";
       ctx.font = "25px sans-serif";
@@ -214,11 +257,162 @@ function draw() {
   ctx.textAlign = "center";
   ctx.fillStyle = "#45443f";
   ctx.font = "38px Georgia, serif";
-  ctx.fillText(captionInput.value || "My memories", W / 2, H - 72);
+  ctx.fillText(
+    captionInput.value || "My memories",
+    W / 2,
+    H - 72
+  );
 
   ctx.font = "40px sans-serif";
   ctx.fillText(stamp, W - 90, H - 25);
 }
+
+
+// キャンバス上のタッチ操作を有効にする
+canvas.style.touchAction = "none";
+
+// タッチした場所の写真番号を調べる
+function getPhotoIndexAt(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+
+  const px = (clientX - rect.left) * canvas.width / rect.width;
+  const py = (clientY - rect.top) * canvas.height / rect.height;
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const margin = 45;
+  const gap = 16;
+  const captionSpace = 120;
+  const availableH = H - margin * 2 - captionSpace;
+
+  const cols = layout === 2 || layout === 3 ? 2 :
+               layout === 4 || layout === 6 ? 2 : 3;
+  const rows = Math.ceil(layout / cols);
+
+  const cellW = (W - margin * 2 - gap * (cols - 1)) / cols;
+  const cellH = (availableH - gap * (rows - 1)) / rows;
+
+  for (let i = 0; i < layout; i++) {
+    const x = margin + (i % cols) * (cellW + gap);
+    const y = margin + Math.floor(i / cols) * (cellH + gap);
+
+    if (px >= x && px <= x + cellW &&
+        py >= y && py <= y + cellH) {
+      return photos[i] ? i : -1;
+    }
+  }
+
+  return -1;
+}
+
+// 指で写真をタッチしたとき
+canvas.addEventListener("pointerdown", (e) => {
+  const index = getPhotoIndexAt(e.clientX, e.clientY);
+
+  if (index === -1) return;
+
+  canvas.setPointerCapture(e.pointerId);
+
+  activePointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY,
+    index: index
+  });
+
+  selectedPhotoIndex = index;
+
+  if (activePointers.size === 1) {
+    gesture = {
+      type: "drag",
+      index: index,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTransform: { ...photoTransforms[index] }
+    };
+  } else if (activePointers.size === 2) {
+    const points = Array.from(activePointers.values());
+
+    if (points[0].index === points[1].index) {
+      const distance = Math.hypot(
+        points[1].x - points[0].x,
+        points[1].y - points[0].y
+      );
+
+      gesture = {
+        type: "pinch",
+        index: index,
+        startDistance: distance,
+        startScale: photoTransforms[index].scale
+      };
+    }
+  }
+
+  draw();
+});
+
+// 指を動かしたとき
+canvas.addEventListener("pointermove", (e) => {
+  if (!activePointers.has(e.pointerId) || !gesture) return;
+
+  activePointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY,
+    index: activePointers.get(e.pointerId).index
+  });
+
+  const t = photoTransforms[gesture.index];
+
+  if (gesture.type === "drag" && activePointers.size === 1) {
+    const rect = canvas.getBoundingClientRect();
+
+    t.x = gesture.startTransform.x +
+      (e.clientX - gesture.startX) * canvas.width / rect.width;
+
+    t.y = gesture.startTransform.y +
+      (e.clientY - gesture.startY) * canvas.height / rect.height;
+  }
+
+  if (gesture.type === "pinch" && activePointers.size === 2) {
+    const points = Array.from(activePointers.values());
+
+    const distance = Math.hypot(
+      points[1].x - points[0].x,
+      points[1].y - points[0].y
+    );
+
+    t.scale = Math.max(
+      1,
+      Math.min(4, gesture.startScale * distance / gesture.startDistance)
+    );
+  }
+
+  draw();
+});
+
+// 指を離したとき
+function finishPointer(e) {
+  activePointers.delete(e.pointerId);
+
+  if (activePointers.size === 0) {
+    gesture = null;
+  } else if (activePointers.size === 1) {
+    const remaining = Array.from(activePointers.values())[0];
+
+    gesture = {
+      type: "drag",
+      index: remaining.index,
+      startX: remaining.x,
+      startY: remaining.y,
+      startTransform: { ...photoTransforms[remaining.index] }
+    };
+  }
+
+  draw();
+}
+
+canvas.addEventListener("pointerup", finishPointer);
+canvas.addEventListener("pointercancel", finishPointer);
+
 
 photosInput.addEventListener("change", async (e) => {
   const files = Array.from(e.target.files).slice(0, 9);
@@ -229,6 +423,17 @@ photosInput.addEventListener("change", async (e) => {
     img.src = URL.createObjectURL(file);
   })));
   photos = photos.filter(Boolean);
+  // 写真ごとの位置と拡大率を初期化
+photoTransforms = photos.map(() => ({
+  x: 0,
+  y: 0,
+  scale: 1
+}));
+
+// 選択状態とタッチ操作をリセット
+selectedPhotoIndex = -1;
+activePointers.clear();
+gesture = null;
   document.getElementById("count").textContent =
     photos.length + "枚の写真を選択中";
   draw();
