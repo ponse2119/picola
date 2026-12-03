@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -9,102 +8,51 @@
 <style>
 * { box-sizing: border-box; }
 body {
-  margin: 0;
-  background: #faf9f6;
-  color: #33332f;
+  margin: 0; background: #faf9f6; color: #33332f;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 }
-header {
-  padding: 25px 22px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+header { padding: 25px 22px 18px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family: Georgia,serif; font-size:29px; letter-spacing:1px; }
+.tagline { color:#99958c; font-size:11px; margin-top:4px; }
+main { padding:12px 20px 40px; max-width:520px; margin:auto; }
+h2 { font-size:21px; font-weight:500; margin:12px 0 6px; }
+.sub { color:#99958c; font-size:13px; margin-bottom:20px; }
+.preview { background:#eeeae2; padding:12px; border-radius:5px; margin-bottom:20px; }
+canvas { display:block; width:100%; height:auto; background:white; touch-action:none; }
+.section { margin:23px 0; }
+.label { font-size:13px; margin-bottom:11px; font-weight:600; }
+button, .upload, select {
+  border:1px solid #dedbd3; background:white; color:#45443f;
+  padding:12px 15px; border-radius:5px; font-size:13px; cursor:pointer;
 }
-.logo { font-family: Georgia, serif; font-size: 29px; letter-spacing: 1px; }
-.tagline { color: #99958c; font-size: 11px; margin-top: 4px; }
-main { padding: 12px 20px 40px; max-width: 520px; margin: auto; }
-h2 { font-size: 21px; font-weight: 500; margin: 12px 0 6px; }
-.sub { color: #99958c; font-size: 13px; margin-bottom: 20px; }
-.preview {
-  background: #eeeae2;
-  padding: 12px;
-  border-radius: 5px;
-  margin-bottom: 20px;
-}
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: white;
-}
-.section { margin: 23px 0; }
-.label { font-size: 13px; margin-bottom: 11px; font-weight: 600; }
-button, .upload {
-  border: 1px solid #dedbd3;
-  background: white;
-  color: #45443f;
-  padding: 12px 15px;
-  border-radius: 5px;
-  font-size: 13px;
-  cursor: pointer;
-}
-button.active {
-  background: #e8e2d7;
-  border-color: #b9ad9b;
-}
-.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.upload {
-  display: block;
-  text-align: center;
-  padding: 17px;
-  border-style: dashed;
-  color: #777168;
-}
-input[type=file] { display: none; }
+button.active { background:#e8e2d7; border-color:#b9ad9b; }
+.buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.upload { display:block; text-align:center; padding:17px; border-style:dashed; color:#777168; }
+input[type=file] { display:none; }
 input[type=text] {
-  width: 100%;
-  border: 1px solid #dedbd3;
-  border-radius: 5px;
-  padding: 13px;
-  font-size: 14px;
-  background: white;
+  width:100%; border:1px solid #dedbd3; border-radius:5px;
+  padding:13px; font-size:14px; background:white;
 }
-.colors { display: flex; gap: 12px; }
-.color {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  border: 2px solid white;
-  outline: 1px solid #ddd;
-  padding: 0;
-}
-.primary {
-  width: 100%;
-  background: #383831;
-  color: white;
-  border: 0;
-  padding: 16px;
-  font-size: 14px;
-  margin-top: 10px;
-}
-.note { color: #99958c; font-size: 11px; text-align: center; margin-top: 16px; }
-#count { font-size: 12px; color: #99958c; margin-top: 9px; }
+.colors { display:flex; gap:12px; }
+.color { width:34px; height:34px; border-radius:50%; border:2px solid white; outline:1px solid #ddd; padding:0; }
+.primary { width:100%; background:#383831; color:white; border:0; padding:16px; font-size:14px; margin-top:10px; }
+.note { color:#99958c; font-size:11px; text-align:center; margin-top:16px; }
+#count { font-size:12px; color:#99958c; margin-top:9px; }
+.control-row { display:flex; align-items:center; gap:12px; margin:10px 0; }
+.control-row label { min-width:112px; font-size:12px; color:#777168; }
+.control-row select { flex:1; }
+.control-row input[type=range] { flex:1; min-width:0; accent-color:#827d72; }
+.value { min-width:42px; text-align:right; font-size:12px; color:#777168; }
+.hint { color:#99958c; font-size:11px; line-height:1.5; margin-top:8px; }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <div class="logo">Picola.</div>
-    <div class="tagline">Everyday moments, beautifully collected.</div>
-  </div>
-</header>
-
+<header><div><div class="logo">Picola.</div><div class="tagline">Everyday moments, beautifully collected.</div></div></header>
 <main>
   <h2>Make your memories.</h2>
   <div class="sub">お気に入りの写真を、ひとつの作品に。</div>
 
-  <div class="preview">
-    <canvas id="canvas" width="900" height="1100"></canvas>
-  </div>
+  <div class="preview"><canvas id="canvas" width="900" height="1125"></canvas></div>
 
   <div class="section">
     <div class="label">01 / 写真を選ぶ</div>
@@ -116,16 +64,33 @@ input[type=text] {
   <div class="section">
     <div class="label">02 / レイアウト</div>
     <div class="buttons">
-      <button class="active" data-layout="2">2枚</button>
-      <button data-layout="3">3枚</button>
-      <button data-layout="4">4枚</button>
-      <button data-layout="6">6枚</button>
-      <button data-layout="9">9枚</button>
+      <button data-preset="2">2枚</button><button data-preset="3">3枚</button>
+      <button data-preset="4" class="active">4枚</button><button data-preset="6">6枚</button>
+      <button data-preset="9">9枚</button>
+    </div>
+    <div class="control-row"><label for="rows">縦の分割数</label><select id="rows"></select></div>
+    <div class="control-row"><label for="cols">横の分割数</label><select id="cols"></select></div>
+    <div class="hint">縦・横の分割数を指定すると、写真枠を均等な大きさで配置します（最大9枠）。</div>
+  </div>
+
+  <div class="section">
+    <div class="label">03 / キャンバス比率</div>
+    <div class="buttons">
+      <button data-ratio="1:1">1:1</button><button data-ratio="4:5" class="active">4:5</button>
+      <button data-ratio="3:4">3:4</button><button data-ratio="9:16">9:16</button>
+      <button data-ratio="16:9">16:9</button><button data-ratio="3:2">3:2</button>
     </div>
   </div>
 
   <div class="section">
-    <div class="label">03 / 背景カラー</div>
+    <div class="label">04 / 写真サイズ・倍率</div>
+    <div class="control-row"><label for="gridScale">写真枠の大きさ</label><input id="gridScale" type="range" min="60" max="100" value="100"><span class="value" id="gridScaleValue">100%</span></div>
+    <div class="control-row"><label for="photoScale">写真の共通倍率</label><input id="photoScale" type="range" min="50" max="300" value="100"><span class="value" id="photoScaleValue">100%</span></div>
+    <div class="hint">共通倍率は写真全体に反映されます。写真を個別に選び、指2本で拡大・縮小することもできます。写真枠の大きさを変えると、枠全体が均等に拡大・縮小されます。</div>
+  </div>
+
+  <div class="section">
+    <div class="label">05 / 背景カラー</div>
     <div class="colors">
       <button class="color active" style="background:#ffffff" data-color="#ffffff"></button>
       <button class="color" style="background:#eee8df" data-color="#eee8df"></button>
@@ -135,23 +100,15 @@ input[type=text] {
     </div>
   </div>
 
+  <div class="section"><div class="label">06 / 文字を入れる</div><input type="text" id="caption" placeholder="例：My favorite days"></div>
   <div class="section">
-    <div class="label">04 / 文字を入れる</div>
-    <input type="text" id="caption" placeholder="例：My favorite days">
-  </div>
-
-  <div class="section">
-    <div class="label">05 / スタンプ</div>
+    <div class="label">07 / スタンプ</div>
     <div class="buttons">
-      <button class="stamp" data-stamp="">なし</button>
-      <button class="stamp active" data-stamp="♡">♡</button>
-      <button class="stamp" data-stamp="✳">✳</button>
-      <button class="stamp" data-stamp="☆">☆</button>
-      <button class="stamp" data-stamp="☁">☁</button>
-      <button class="stamp" data-stamp="✿">✿</button>
+      <button class="stamp" data-stamp="">なし</button><button class="stamp active" data-stamp="♡">♡</button>
+      <button class="stamp" data-stamp="✳">✳</button><button class="stamp" data-stamp="☆">☆</button>
+      <button class="stamp" data-stamp="☁">☁</button><button class="stamp" data-stamp="✿">✿</button>
     </div>
   </div>
-
   <button class="primary" id="save">画像を保存する ↓</button>
   <button class="primary" id="share" style="background:#827d72">共有する ↗</button>
   <div class="note">Picola. / Create your own little memories.</div>
@@ -162,342 +119,233 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 const photosInput = document.getElementById("photos");
 const captionInput = document.getElementById("caption");
-
+const rowsInput = document.getElementById("rows");
+const colsInput = document.getElementById("cols");
+const gridScaleInput = document.getElementById("gridScale");
+const photoScaleInput = document.getElementById("photoScale");
 
 let photos = [];
-let layout = 2;
+let layout = 4;
+let slotCount = 4;
+let rows = 2;
+let cols = 2;
 let bg = "#ffffff";
 let stamp = "♡";
-
-// 写真ごとの編集情報
+let canvasRatio = "4:5";
+let gridScale = 1;
+let commonPhotoScale = 1;
 let photoTransforms = [];
 let selectedPhotoIndex = -1;
-
-// タッチ操作の管理
 let activePointers = new Map();
 let gesture = null;
 
+const canvasRatios = {
+  "1:1":[1000,1000], "4:5":[900,1125], "3:4":[900,1200],
+  "9:16":[900,1600], "16:9":[1600,900], "3:2":[1200,800]
+};
 
-
+function setupSplitSelectors() {
+  for (let n=1; n<=9; n++) {
+    rowsInput.add(new Option(n+"分割", n));
+    colsInput.add(new Option(n+"分割", n));
+  }
+  rowsInput.value = rows;
+  colsInput.value = cols;
+}
+function updateCanvasSize() {
+  const size = canvasRatios[canvasRatio];
+  canvas.width = size[0];
+  canvas.height = size[1];
+  draw();
+}
+function getGridGeometry() {
+  const W=canvas.width, H=canvas.height;
+  const captionSpace = Math.min(120, H*0.12);
+  const baseMargin = Math.min(45, W*0.05);
+  const scale = gridScale;
+  const areaW = (W - baseMargin*2)*scale;
+  const areaH = (H - baseMargin*2 - captionSpace)*scale;
+  const x0 = (W-areaW)/2;
+  const y0 = baseMargin + ((H-baseMargin-captionSpace)-areaH)/2;
+  const gap = Math.max(4, Math.min(16, W*0.018))*scale;
+  const cellW = (areaW-gap*(cols-1))/cols;
+  const cellH = (areaH-gap*(rows-1))/rows;
+  return {x0,y0,gap,cellW,cellH,areaW,areaH};
+}
+function getCellRect(i) {
+  const g=getGridGeometry();
+  return {
+    x:g.x0+(i%cols)*(g.cellW+g.gap),
+    y:g.y0+Math.floor(i/cols)*(g.cellH+g.gap),
+    w:g.cellW,h:g.cellH
+  };
+}
 function draw() {
-  const W = canvas.width;
-  const H = canvas.height;
-
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  const margin = 45;
-  const gap = 16;
-  const captionSpace = 120;
-  const availableH = H - margin * 2 - captionSpace;
-
-  const cols = layout === 2 || layout === 3 ? 2 :
-               layout === 4 || layout === 6 ? 2 : 3;
-
-  const rows = Math.ceil(layout / cols);
-  const cellW = (W - margin * 2 - gap * (cols - 1)) / cols;
-  const cellH = (availableH - gap * (rows - 1)) / rows;
-
-  for (let i = 0; i < layout; i++) {
-    const x = margin + (i % cols) * (cellW + gap);
-    const y = margin + Math.floor(i / cols) * (cellH + gap);
-
-    ctx.fillStyle = "#eeeae2";
-    ctx.fillRect(x, y, cellW, cellH);
-
-    if (photos[i]) {
-      const img = photos[i];
-
-      if (!photoTransforms[i]) {
-        photoTransforms[i] = { x: 0, y: 0, scale: 1 };
-      }
-
-      const t = photoTransforms[i];
-
-      const baseScale = Math.max(
-        cellW / img.width,
-        cellH / img.height
-      );
-
-      const scale = baseScale * t.scale;
-      const drawW = img.width * scale;
-      const drawH = img.height * scale;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x, y, cellW, cellH);
-      ctx.clip();
-
-      ctx.drawImage(
-        img,
-        x + (cellW - drawW) / 2 + t.x,
-        y + (cellH - drawH) / 2 + t.y,
-        drawW,
-        drawH
-      );
-
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  const total=slotCount;
+  for(let i=0;i<total;i++) {
+    const r=getCellRect(i);
+    ctx.fillStyle="#eeeae2"; ctx.fillRect(r.x,r.y,r.w,r.h);
+    if(photos[i]) {
+      const img=photos[i];
+      const t=photoTransforms[i] || {x:0,y:0,scale:commonPhotoScale};
+      const base=Math.max(r.w/img.width,r.h/img.height);
+      const scale=base*t.scale;
+      const dw=img.width*scale, dh=img.height*scale;
+      ctx.save(); ctx.beginPath(); ctx.rect(r.x,r.y,r.w,r.h); ctx.clip();
+      ctx.drawImage(img,r.x+(r.w-dw)/2+t.x,r.y+(r.h-dh)/2+t.y,dw,dh);
       ctx.restore();
-
-      // 選択中の写真を枠で表示
-      if (selectedPhotoIndex === i) {
-        ctx.save();
-        ctx.strokeStyle = "#8c8172";
-        ctx.lineWidth = 5;
-        ctx.strokeRect(x, y, cellW, cellH);
-        ctx.restore();
+      if(selectedPhotoIndex===i) {
+        ctx.save(); ctx.strokeStyle="#8c8172"; ctx.lineWidth=Math.max(3,W/180);
+        ctx.strokeRect(r.x,r.y,r.w,r.h); ctx.restore();
       }
     } else {
-      ctx.fillStyle = "#b7b0a4";
-      ctx.font = "25px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("+", x + cellW / 2, y + cellH / 2 + 8);
+      ctx.fillStyle="#b7b0a4"; ctx.font=Math.max(22,W*0.028)+"px sans-serif";
+      ctx.textAlign="center"; ctx.fillText("+",r.x+r.w/2,r.y+r.h/2+8);
     }
   }
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#45443f";
-  ctx.font = "38px Georgia, serif";
-  ctx.fillText(
-    captionInput.value || "My memories",
-    W / 2,
-    H - 72
-  );
-
-  ctx.font = "40px sans-serif";
-  ctx.fillText(stamp, W - 90, H - 25);
+  ctx.textAlign="center"; ctx.fillStyle="#45443f";
+  ctx.font=Math.max(24,W*0.042)+"px Georgia, serif";
+  ctx.fillText(captionInput.value||"My memories",W/2,H-72);
+  ctx.font=Math.max(28,W*0.044)+"px sans-serif";
+  ctx.fillText(stamp,W-90,H-25);
 }
-
-
-// キャンバス上のタッチ操作を有効にする
-canvas.style.touchAction = "none";
-
-// タッチした場所の写真番号を調べる
-function getPhotoIndexAt(clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-
-  const px = (clientX - rect.left) * canvas.width / rect.width;
-  const py = (clientY - rect.top) * canvas.height / rect.height;
-
-  const W = canvas.width;
-  const H = canvas.height;
-  const margin = 45;
-  const gap = 16;
-  const captionSpace = 120;
-  const availableH = H - margin * 2 - captionSpace;
-
-  const cols = layout === 2 || layout === 3 ? 2 :
-               layout === 4 || layout === 6 ? 2 : 3;
-  const rows = Math.ceil(layout / cols);
-
-  const cellW = (W - margin * 2 - gap * (cols - 1)) / cols;
-  const cellH = (availableH - gap * (rows - 1)) / rows;
-
-  for (let i = 0; i < layout; i++) {
-    const x = margin + (i % cols) * (cellW + gap);
-    const y = margin + Math.floor(i / cols) * (cellH + gap);
-
-    if (px >= x && px <= x + cellW &&
-        py >= y && py <= y + cellH) {
-      return photos[i] ? i : -1;
-    }
+function getPhotoIndexAt(clientX,clientY) {
+  const rect=canvas.getBoundingClientRect();
+  const px=(clientX-rect.left)*canvas.width/rect.width;
+  const py=(clientY-rect.top)*canvas.height/rect.height;
+  for(let i=0;i<slotCount;i++) {
+    const r=getCellRect(i);
+    if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h) return photos[i]?i:-1;
   }
-
   return -1;
 }
-
-// 指で写真をタッチしたとき
-canvas.addEventListener("pointerdown", (e) => {
-  const index = getPhotoIndexAt(e.clientX, e.clientY);
-
-  if (index === -1) return;
-
+canvas.addEventListener("pointerdown",e=>{
+  const index=getPhotoIndexAt(e.clientX,e.clientY);
+  if(index===-1) return;
   canvas.setPointerCapture(e.pointerId);
-
-  activePointers.set(e.pointerId, {
-    x: e.clientX,
-    y: e.clientY,
-    index: index
-  });
-
-  selectedPhotoIndex = index;
-
-  if (activePointers.size === 1) {
-    gesture = {
-      type: "drag",
-      index: index,
-      startX: e.clientX,
-      startY: e.clientY,
-      startTransform: { ...photoTransforms[index] }
-    };
-  } else if (activePointers.size === 2) {
-    const points = Array.from(activePointers.values());
-
-    if (points[0].index === points[1].index) {
-      const distance = Math.hypot(
-        points[1].x - points[0].x,
-        points[1].y - points[0].y
-      );
-
-      gesture = {
-        type: "pinch",
-        index: index,
-        startDistance: distance,
-        startScale: photoTransforms[index].scale
-      };
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,index});
+  selectedPhotoIndex=index;
+  if(activePointers.size===1) {
+    gesture={type:"drag",index,startX:e.clientX,startY:e.clientY,startTransform:{...photoTransforms[index]}};
+  } else if(activePointers.size===2) {
+    const p=Array.from(activePointers.values());
+    if(p[0].index===p[1].index) {
+      gesture={type:"pinch",index,startDistance:Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),startScale:photoTransforms[index].scale};
     }
   }
-
   draw();
 });
-
-// 指を動かしたとき
-canvas.addEventListener("pointermove", (e) => {
-  if (!activePointers.has(e.pointerId) || !gesture) return;
-
-  activePointers.set(e.pointerId, {
-    x: e.clientX,
-    y: e.clientY,
-    index: activePointers.get(e.pointerId).index
-  });
-
-  const t = photoTransforms[gesture.index];
-
-  if (gesture.type === "drag" && activePointers.size === 1) {
-    const rect = canvas.getBoundingClientRect();
-
-    t.x = gesture.startTransform.x +
-      (e.clientX - gesture.startX) * canvas.width / rect.width;
-
-    t.y = gesture.startTransform.y +
-      (e.clientY - gesture.startY) * canvas.height / rect.height;
+canvas.addEventListener("pointermove",e=>{
+  if(!activePointers.has(e.pointerId)||!gesture) return;
+  const old=activePointers.get(e.pointerId);
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,index:old.index});
+  const t=photoTransforms[gesture.index];
+  if(gesture.type==="drag"&&activePointers.size===1) {
+    const rect=canvas.getBoundingClientRect();
+    t.x=gesture.startTransform.x+(e.clientX-gesture.startX)*canvas.width/rect.width;
+    t.y=gesture.startTransform.y+(e.clientY-gesture.startY)*canvas.height/rect.height;
+  } else if(gesture.type==="pinch"&&activePointers.size===2) {
+    const p=Array.from(activePointers.values());
+    const distance=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);
+    t.scale=Math.max(0.5,Math.min(4,gesture.startScale*distance/gesture.startDistance));
   }
-
-  if (gesture.type === "pinch" && activePointers.size === 2) {
-    const points = Array.from(activePointers.values());
-
-    const distance = Math.hypot(
-      points[1].x - points[0].x,
-      points[1].y - points[0].y
-    );
-
-    t.scale = Math.max(
-      1,
-      Math.min(4, gesture.startScale * distance / gesture.startDistance)
-    );
-  }
-
   draw();
 });
-
-// 指を離したとき
 function finishPointer(e) {
   activePointers.delete(e.pointerId);
-
-  if (activePointers.size === 0) {
-    gesture = null;
-  } else if (activePointers.size === 1) {
-    const remaining = Array.from(activePointers.values())[0];
-
-    gesture = {
-      type: "drag",
-      index: remaining.index,
-      startX: remaining.x,
-      startY: remaining.y,
-      startTransform: { ...photoTransforms[remaining.index] }
-    };
+  if(activePointers.size===0) gesture=null;
+  else if(activePointers.size===1) {
+    const p=Array.from(activePointers.values())[0];
+    gesture={type:"drag",index:p.index,startX:p.x,startY:p.y,startTransform:{...photoTransforms[p.index]}};
   }
-
   draw();
 }
+canvas.addEventListener("pointerup",finishPointer);
+canvas.addEventListener("pointercancel",finishPointer);
 
-canvas.addEventListener("pointerup", finishPointer);
-canvas.addEventListener("pointercancel", finishPointer);
-
-
-photosInput.addEventListener("change", async (e) => {
-  const files = Array.from(e.target.files).slice(0, 9);
-  photos = await Promise.all(files.map(file => new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = URL.createObjectURL(file);
+photosInput.addEventListener("change",async e=>{
+  const files=Array.from(e.target.files).slice(0,9);
+  const loaded=await Promise.all(files.map(file=>new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img); img.onerror=()=>resolve(null);
+    img.src=URL.createObjectURL(file);
   })));
-  photos = photos.filter(Boolean);
-  // 写真ごとの位置と拡大率を初期化
-photoTransforms = photos.map(() => ({
-  x: 0,
-  y: 0,
-  scale: 1
-}));
-
-// 選択状態とタッチ操作をリセット
-selectedPhotoIndex = -1;
-activePointers.clear();
-gesture = null;
-  document.getElementById("count").textContent =
-    photos.length + "枚の写真を選択中";
+  photos=loaded.filter(Boolean);
+  photoTransforms=photos.map(()=>({x:0,y:0,scale:commonPhotoScale}));
+  selectedPhotoIndex=-1; activePointers.clear(); gesture=null;
+  document.getElementById("count").textContent=photos.length+"枚の写真を選択中";
   draw();
 });
-
-document.querySelectorAll("[data-layout]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    layout = Number(btn.dataset.layout);
-    document.querySelectorAll("[data-layout]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    draw();
-  });
-});
-
-document.querySelectorAll("[data-color]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    bg = btn.dataset.color;
-    document.querySelectorAll("[data-color]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    draw();
-  });
-});
-
-document.querySelectorAll("[data-stamp]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    stamp = btn.dataset.stamp;
-    document.querySelectorAll("[data-stamp]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    draw();
-  });
-});
-
-captionInput.addEventListener("input", draw);
-
-function makeImage() {
-  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+function setGrid(rowsValue,colsValue,count=rowsValue*colsValue) {
+  rows=rowsValue; cols=colsValue; slotCount=count; layout=count;
+  rowsInput.value=rows; colsInput.value=cols;
+  document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",Number(b.dataset.preset)===layout && (
+    (layout===2&&rows===1&&cols===2)||(layout===3&&rows===2&&cols===2)||
+    (layout===4&&rows===2&&cols===2)||(layout===6&&rows===3&&cols===2)||(layout===9&&rows===3&&cols===3)
+  )));
+  selectedPhotoIndex=-1; draw();
 }
-
-document.getElementById("save").addEventListener("click", async () => {
-  const blob = await makeImage();
-  if (!blob) return alert("画像を作成できませんでした。");
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "Picola-collage.png";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+document.querySelectorAll("[data-preset]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const n=Number(btn.dataset.preset);
+    const presets={2:[1,2,2],3:[2,2,3],4:[2,2,4],6:[3,2,6],9:[3,3,9]};
+    const pair=presets[n]; setGrid(pair[0],pair[1],pair[2]);
+  });
 });
+rowsInput.addEventListener("change",()=>setGrid(Number(rowsInput.value),Number(colsInput.value)));
+colsInput.addEventListener("change",()=>setGrid(Number(rowsInput.value),Number(colsInput.value)));
 
-document.getElementById("share").addEventListener("click", async () => {
-  const blob = await makeImage();
-  if (!blob) return alert("画像を作成できませんでした。");
-  const file = new File([blob], "Picola.png", {type:"image/png"});
-  if (navigator.canShare && navigator.canShare({files:[file]})) {
-    try {
-      await navigator.share({files:[file], title:"Picola"});
-    } catch (e) {
-      if (e.name !== "AbortError") alert("共有できませんでした。");
-    }
-  } else {
-    alert("この環境ではファイル共有に対応していません。画像保存をお試しください。");
-  }
+document.querySelectorAll("[data-ratio]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    canvasRatio=btn.dataset.ratio;
+    document.querySelectorAll("[data-ratio]").forEach(b=>b.classList.toggle("active",b===btn));
+    updateCanvasSize();
+  });
 });
-
+gridScaleInput.addEventListener("input",()=>{
+  gridScale=Number(gridScaleInput.value)/100;
+  document.getElementById("gridScaleValue").textContent=gridScaleInput.value+"%";
+  draw();
+});
+photoScaleInput.addEventListener("input",()=>{
+  commonPhotoScale=Number(photoScaleInput.value)/100;
+  photoTransforms=photos.map((t,i)=>({...t,scale:commonPhotoScale}));
+  document.getElementById("photoScaleValue").textContent=photoScaleInput.value+"%";
+  draw();
+});
+document.querySelectorAll("[data-color]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    bg=btn.dataset.color;
+    document.querySelectorAll("[data-color]").forEach(b=>b.classList.toggle("active",b===btn));
+    draw();
+  });
+});
+document.querySelectorAll("[data-stamp]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    stamp=btn.dataset.stamp;
+    document.querySelectorAll("[data-stamp]").forEach(b=>b.classList.toggle("active",b===btn));
+    draw();
+  });
+});
+captionInput.addEventListener("input",draw);
+function makeImage(){return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
+document.getElementById("save").addEventListener("click",async()=>{
+  const blob=await makeImage(); if(!blob)return alert("画像を作成できませんでした。");
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url; a.download="Picola-collage.png"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+document.getElementById("share").addEventListener("click",async()=>{
+  const blob=await makeImage(); if(!blob)return alert("画像を作成できませんでした。");
+  const file=new File([blob],"Picola.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})) {
+    try{await navigator.share({files:[file],title:"Picola"});}
+    catch(e){if(e.name!=="AbortError")alert("共有できませんでした。");}
+  } else alert("この環境ではファイル共有に対応していません。画像保存をお試しください。");
+});
+setupSplitSelectors();
 draw();
 </script>
 </body>
