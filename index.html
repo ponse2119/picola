@@ -17,7 +17,11 @@ header { padding: 25px 22px 18px; display:flex; justify-content:space-between; a
 main { padding:12px 20px 40px; max-width:520px; margin:auto; }
 h2 { font-size:21px; font-weight:500; margin:12px 0 6px; }
 .sub { color:#99958c; font-size:13px; margin-bottom:20px; }
-.preview { background:#eeeae2; padding:12px; border-radius:5px; margin-bottom:20px; }
+.preview {
+  background:#eeeae2; padding:12px; border-radius:5px; margin-bottom:20px;
+  position:sticky; top:8px; z-index:20;
+  box-shadow:0 3px 12px rgba(45,40,32,.10);
+}
 canvas { display:block; width:100%; height:auto; background:white; touch-action:none; }
 .section { margin:23px 0; }
 .label { font-size:13px; margin-bottom:11px; font-weight:600; }
@@ -44,6 +48,10 @@ input[type=text] {
 .control-row input[type=range] { flex:1; min-width:0; accent-color:#827d72; }
 .value { min-width:42px; text-align:right; font-size:12px; color:#777168; }
 .hint { color:#99958c; font-size:11px; line-height:1.5; margin-top:8px; }
+.preview-label { font-size:11px; color:#777168; margin:0 0 8px 2px; }
+@media (max-width: 600px) {
+  .preview { top:5px; padding:8px; }
+}
 </style>
 </head>
 <body>
@@ -51,8 +59,10 @@ input[type=text] {
 <main>
   <h2>Make your memories.</h2>
   <div class="sub">お気に入りの写真を、ひとつの作品に。</div>
-
-  <div class="preview"><canvas id="canvas" width="900" height="1125"></canvas></div>
+  <div class="preview">
+    <div class="preview-label">プレビュー（設定を操作中も表示されます）</div>
+    <canvas id="canvas" width="900" height="1125"></canvas>
+  </div>
 
   <div class="section">
     <div class="label">01 / 写真を選ぶ</div>
@@ -60,7 +70,6 @@ input[type=text] {
     <input id="photos" type="file" accept="image/*" multiple>
     <div id="count">写真は最大9枚まで選択できます。</div>
   </div>
-
   <div class="section">
     <div class="label">02 / レイアウト</div>
     <div class="buttons">
@@ -72,7 +81,6 @@ input[type=text] {
     <div class="control-row"><label for="cols">横の分割数</label><select id="cols"></select></div>
     <div class="hint">縦・横の分割数を指定すると、写真枠を均等な大きさで配置します（最大9枠）。</div>
   </div>
-
   <div class="section">
     <div class="label">03 / キャンバス比率</div>
     <div class="buttons">
@@ -81,14 +89,12 @@ input[type=text] {
       <button data-ratio="16:9">16:9</button><button data-ratio="3:2">3:2</button>
     </div>
   </div>
-
   <div class="section">
     <div class="label">04 / 写真サイズ・倍率</div>
     <div class="control-row"><label for="gridScale">写真枠の大きさ</label><input id="gridScale" type="range" min="60" max="100" value="100"><span class="value" id="gridScaleValue">100%</span></div>
     <div class="control-row"><label for="photoScale">写真の共通倍率</label><input id="photoScale" type="range" min="50" max="300" value="100"><span class="value" id="photoScaleValue">100%</span></div>
     <div class="hint">共通倍率は写真全体に反映されます。写真を個別に選び、指2本で拡大・縮小することもできます。写真枠の大きさを変えると、枠全体が均等に拡大・縮小されます。</div>
   </div>
-
   <div class="section">
     <div class="label">05 / 背景カラー</div>
     <div class="colors">
@@ -99,7 +105,6 @@ input[type=text] {
       <button class="color" style="background:#dedbd2" data-color="#dedbd2"></button>
     </div>
   </div>
-
   <div class="section"><div class="label">06 / 文字を入れる</div><input type="text" id="caption" placeholder="例：My favorite days"></div>
   <div class="section">
     <div class="label">07 / スタンプ</div>
@@ -113,7 +118,6 @@ input[type=text] {
   <button class="primary" id="share" style="background:#827d72">共有する ↗</button>
   <div class="note">Picola. / Create your own little memories.</div>
 </main>
-
 <script>
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -123,7 +127,6 @@ const rowsInput = document.getElementById("rows");
 const colsInput = document.getElementById("cols");
 const gridScaleInput = document.getElementById("gridScale");
 const photoScaleInput = document.getElementById("photoScale");
-
 let photos = [];
 let layout = 4;
 let slotCount = 4;
@@ -143,7 +146,6 @@ const canvasRatios = {
   "1:1":[1000,1000], "4:5":[900,1125], "3:4":[900,1200],
   "9:16":[900,1600], "16:9":[1600,900], "3:2":[1200,800]
 };
-
 function setupSplitSelectors() {
   for (let n=1; n<=9; n++) {
     rowsInput.add(new Option(n+"分割", n));
@@ -180,17 +182,29 @@ function getCellRect(i) {
     w:g.cellW,h:g.cellH
   };
 }
+/* Keep the photo covering its cell and prevent old drag offsets from hiding it. */
+function clampPhotoTransform(index, rect, image, transform) {
+  const base = Math.max(rect.w/image.width, rect.h/image.height);
+  const scale = base * transform.scale;
+  const drawW = image.width * scale;
+  const drawH = image.height * scale;
+  const maxX = Math.max(0, (drawW-rect.w)/2);
+  const maxY = Math.max(0, (drawH-rect.h)/2);
+  transform.x = Math.max(-maxX, Math.min(maxX, Number(transform.x)||0));
+  transform.y = Math.max(-maxY, Math.min(maxY, Number(transform.y)||0));
+  photoTransforms[index] = transform;
+  return transform;
+}
 function draw() {
   const W=canvas.width,H=canvas.height;
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
-  const total=slotCount;
-  for(let i=0;i<total;i++) {
+  for(let i=0;i<slotCount;i++) {
     const r=getCellRect(i);
     ctx.fillStyle="#eeeae2"; ctx.fillRect(r.x,r.y,r.w,r.h);
     if(photos[i]) {
       const img=photos[i];
-      const t=photoTransforms[i] || {x:0,y:0,scale:commonPhotoScale};
+      const t=clampPhotoTransform(i,r,img,photoTransforms[i] || {x:0,y:0,scale:commonPhotoScale});
       const base=Math.max(r.w/img.width,r.h/img.height);
       const scale=base*t.scale;
       const dw=img.width*scale, dh=img.height*scale;
@@ -265,7 +279,6 @@ function finishPointer(e) {
 }
 canvas.addEventListener("pointerup",finishPointer);
 canvas.addEventListener("pointercancel",finishPointer);
-
 photosInput.addEventListener("change",async e=>{
   const files=Array.from(e.target.files).slice(0,9);
   const loaded=await Promise.all(files.map(file=>new Promise(resolve=>{
@@ -297,7 +310,6 @@ document.querySelectorAll("[data-preset]").forEach(btn=>{
 });
 rowsInput.addEventListener("change",()=>setGrid(Number(rowsInput.value),Number(colsInput.value)));
 colsInput.addEventListener("change",()=>setGrid(Number(rowsInput.value),Number(colsInput.value)));
-
 document.querySelectorAll("[data-ratio]").forEach(btn=>{
   btn.addEventListener("click",()=>{
     canvasRatio=btn.dataset.ratio;
@@ -312,10 +324,10 @@ gridScaleInput.addEventListener("input",()=>{
 });
 photoScaleInput.addEventListener("input",()=>{
   commonPhotoScale=Number(photoScaleInput.value)/100;
-  photoTransforms=photos.map((_,i)=>({
-    ...(photoTransforms[i] || {x:0,y:0,scale:1}),
-    scale:commonPhotoScale
-  }));
+  photoTransforms=photos.map((_,i)=>{
+    const previous=photoTransforms[i] || {x:0,y:0,scale:1};
+    return {...previous,scale:commonPhotoScale};
+  });
   document.getElementById("photoScaleValue").textContent=photoScaleInput.value+"%";
   draw();
 });
