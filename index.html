@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>Picola - Photo Collage</title>
 <style>
 * { box-sizing: border-box; }
@@ -105,11 +107,11 @@ input[type=text] {
       <button class="color" style="background:#dedbd2" data-color="#dedbd2"></button>
     </div>
   </div>
-  <div class="section"><div class="label">06 / 文字を入れる</div><input type="text" id="caption" placeholder="例：My favorite days"></div>
+  <div class="section"><div class="label">06 / 文字を入れる</div><input type="text" id="caption" placeholder="好きな文字を入力（任意）"></div>
   <div class="section">
     <div class="label">07 / スタンプ</div>
     <div class="buttons">
-      <button class="stamp" data-stamp="">なし</button><button class="stamp active" data-stamp="♡">♡</button>
+      <button class="stamp active" data-stamp="">なし</button><button class="stamp" data-stamp="♡">♡</button>
       <button class="stamp" data-stamp="✳">✳</button><button class="stamp" data-stamp="☆">☆</button>
       <button class="stamp" data-stamp="☁">☁</button><button class="stamp" data-stamp="✿">✿</button>
     </div>
@@ -133,7 +135,7 @@ let slotCount = 4;
 let rows = 2;
 let cols = 2;
 let bg = "#ffffff";
-let stamp = "♡";
+let stamp = "";
 let canvasRatio = "4:5";
 let gridScale = 1;
 let commonPhotoScale = 1;
@@ -222,7 +224,7 @@ function draw() {
   }
   ctx.textAlign="center"; ctx.fillStyle="#45443f";
   ctx.font=Math.max(24,W*0.042)+"px Georgia, serif";
-  ctx.fillText(captionInput.value||"My memories",W/2,H-72);
+  if(captionInput.value.trim()) ctx.fillText(captionInput.value,W/2,H-72);
   ctx.font=Math.max(28,W*0.044)+"px sans-serif";
   ctx.fillText(stamp,W-90,H-25);
 }
