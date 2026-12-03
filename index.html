@@ -312,7 +312,10 @@ gridScaleInput.addEventListener("input",()=>{
 });
 photoScaleInput.addEventListener("input",()=>{
   commonPhotoScale=Number(photoScaleInput.value)/100;
-  photoTransforms=photos.map((t,i)=>({...t,scale:commonPhotoScale}));
+  photoTransforms=photos.map((_,i)=>({
+    ...(photoTransforms[i] || {x:0,y:0,scale:1}),
+    scale:commonPhotoScale
+  }));
   document.getElementById("photoScaleValue").textContent=photoScaleInput.value+"%";
   draw();
 });
