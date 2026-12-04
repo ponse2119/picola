@@ -84,21 +84,32 @@ input[type=text] {
     <div class="hint">縦・横の分割数を指定すると、写真枠を均等な大きさで配置します（最大9枠）。</div>
   </div>
   <div class="section">
-    <div class="label">03 / キャンバス比率</div>
+    <div class="label">03 / シール台紙サイズ</div>
     <div class="buttons">
-      <button data-ratio="1:1">1:1</button><button data-ratio="4:5" class="active">4:5</button>
+      <button data-paper="L" class="active">L判</button>
+      <button data-paper="2L">2L判</button>
+      <button data-paper="square">スクエア</button>
+      <button data-paper="custom">自由設定</button>
+    </div>
+    <div class="hint" id="paperInfo">L判・89 × 127 mm・300dpi相当（1051 × 1500 px）</div>
+  </div>
+  <div class="section">
+    <div class="label">04 / 自由設定のキャンバス比率</div>
+    <div class="buttons">
+      <button data-ratio="1:1">1:1</button><button data-ratio="4:5">4:5</button>
       <button data-ratio="3:4">3:4</button><button data-ratio="9:16">9:16</button>
       <button data-ratio="16:9">16:9</button><button data-ratio="3:2">3:2</button>
     </div>
+    <div class="hint">自由設定を選んだ場合のみ、上の比率設定が印刷画像に反映されます。</div>
   </div>
   <div class="section">
-    <div class="label">04 / 写真サイズ・倍率</div>
+    <div class="label">05 / 写真サイズ・倍率</div>
     <div class="control-row"><label for="gridScale">写真枠の大きさ</label><input id="gridScale" type="range" min="60" max="100" value="100"><span class="value" id="gridScaleValue">100%</span></div>
     <div class="control-row"><label for="photoScale">写真の共通倍率</label><input id="photoScale" type="range" min="50" max="300" value="100"><span class="value" id="photoScaleValue">100%</span></div>
     <div class="hint">共通倍率は写真全体に反映されます。写真を個別に選び、指2本で拡大・縮小することもできます。写真枠の大きさを変えると、枠全体が均等に拡大・縮小されます。</div>
   </div>
   <div class="section">
-    <div class="label">05 / 背景カラー</div>
+    <div class="label">06 / 背景カラー</div>
     <div class="colors">
       <button class="color active" style="background:#ffffff" data-color="#ffffff"></button>
       <button class="color" style="background:#eee8df" data-color="#eee8df"></button>
@@ -107,9 +118,9 @@ input[type=text] {
       <button class="color" style="background:#dedbd2" data-color="#dedbd2"></button>
     </div>
   </div>
-  <div class="section"><div class="label">06 / 文字を入れる</div><input type="text" id="caption" placeholder="好きな文字を入力（任意）"></div>
+  <div class="section"><div class="label">07 / 文字を入れる</div><input type="text" id="caption" placeholder="好きな文字を入力（任意）"></div>
   <div class="section">
-    <div class="label">07 / スタンプ</div>
+    <div class="label">08 / スタンプ</div>
     <div class="buttons">
       <button class="stamp active" data-stamp="">なし</button><button class="stamp" data-stamp="♡">♡</button>
       <button class="stamp" data-stamp="✳">✳</button><button class="stamp" data-stamp="☆">☆</button>
@@ -137,6 +148,12 @@ let cols = 2;
 let bg = "#ffffff";
 let stamp = "";
 let canvasRatio = "4:5";
+let paperSize = "L";
+const paperSizes = {
+  "L": { width: 1051, height: 1500, label: "L判", mm: "89 × 127 mm" },
+  "2L": { width: 1500, height: 2102, label: "2L判", mm: "127 × 178 mm" },
+  "square": { width: 1500, height: 1500, label: "スクエア", mm: "127 × 127 mm" }
+};
 let gridScale = 1;
 let commonPhotoScale = 1;
 let photoTransforms = [];
@@ -157,10 +174,25 @@ function setupSplitSelectors() {
   colsInput.value = cols;
 }
 function updateCanvasSize() {
-  const size = canvasRatios[canvasRatio];
-  canvas.width = size[0];
-  canvas.height = size[1];
+  if (paperSize !== "custom") {
+    const size = paperSizes[paperSize];
+    canvas.width = size.width;
+    canvas.height = size.height;
+  } else {
+    const size = canvasRatios[canvasRatio];
+    canvas.width = size[0];
+    canvas.height = size[1];
+  }
   draw();
+}
+function updatePaperInfo() {
+  const info = document.getElementById("paperInfo");
+  if (paperSize === "custom") {
+    info.textContent = "自由設定・" + canvasRatio + "・印刷サイズは選択した印刷アプリ側で調整してください";
+  } else {
+    const p = paperSizes[paperSize];
+    info.textContent = p.label + "・" + p.mm + "・300dpi相当（" + p.width + " × " + p.height + " px）";
+  }
 }
 function getGridGeometry() {
   const W=canvas.width, H=canvas.height;
@@ -312,10 +344,26 @@ document.querySelectorAll("[data-preset]").forEach(btn=>{
 });
 rowsInput.addEventListener("change",()=>setGrid(Number(rowsInput.value),Number(colsInput.value)));
 colsInput.addEventListener("change",()=>setGrid(Number(rowsInput.value),Number(colsInput.value)));
+document.querySelectorAll("[data-paper]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    paperSize=btn.dataset.paper;
+    document.querySelectorAll("[data-paper]").forEach(b=>b.classList.toggle("active",b===btn));
+    if (paperSize === "custom") {
+      document.querySelectorAll("[data-ratio]").forEach(b=>b.classList.toggle("active",b.dataset.ratio===canvasRatio));
+    } else {
+      document.querySelectorAll("[data-ratio]").forEach(b=>b.classList.remove("active"));
+    }
+    updatePaperInfo();
+    updateCanvasSize();
+  });
+});
 document.querySelectorAll("[data-ratio]").forEach(btn=>{
   btn.addEventListener("click",()=>{
     canvasRatio=btn.dataset.ratio;
+    paperSize="custom";
+    document.querySelectorAll("[data-paper]").forEach(b=>b.classList.toggle("active",b.dataset.paper==="custom"));
     document.querySelectorAll("[data-ratio]").forEach(b=>b.classList.toggle("active",b===btn));
+    updatePaperInfo();
     updateCanvasSize();
   });
 });
@@ -348,22 +396,66 @@ document.querySelectorAll("[data-stamp]").forEach(btn=>{
   });
 });
 captionInput.addEventListener("input",draw);
-function makeImage(){return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
+async function makeImage(){
+  const original = await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if (!original) return null;
+  const bytes = new Uint8Array(await original.arrayBuffer());
+  // PNG pHYs stores pixels per metre. 11811 px/m is approximately 300 dpi.
+  const read32 = (a,i) => ((a[i]*0x1000000)+(a[i+1]<<16)+(a[i+2]<<8)+a[i+3])>>>0;
+  const write32 = (a,i,v) => { a[i]=(v>>>24)&255; a[i+1]=(v>>>16)&255; a[i+2]=(v>>>8)&255; a[i+3]=v&255; };
+  const crc32 = data => {
+    let c=0xffffffff;
+    for (let b of data) {
+      c ^= b;
+      for(let k=0;k<8;k++) c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);
+    }
+    return (c^0xffffffff)>>>0;
+  };
+  const chunks=[];
+  let offset=8, inserted=false;
+  while(offset+12<=bytes.length) {
+    const length=read32(bytes,offset);
+    const end=offset+12+length;
+    if(end>bytes.length) break;
+    const type=String.fromCharCode(...bytes.slice(offset+4,offset+8));
+    if(type!=="pHYs") chunks.push(bytes.slice(offset,end));
+    offset=end;
+    if(type==="IHDR" && !inserted) {
+      const phys=new Uint8Array(21);
+      write32(phys,0,9);
+      phys.set([112,72,89,115],4); // pHYs
+      write32(phys,8,11811);
+      write32(phys,12,11811);
+      phys[16]=1;
+      write32(phys,17,crc32(phys.slice(4,17)));
+      chunks.push(phys);
+      inserted=true;
+    }
+    if(type==="IEND") break;
+  }
+  const total=8+chunks.reduce((n,c)=>n+c.length,0);
+  const output=new Uint8Array(total);
+  output.set(bytes.slice(0,8),0);
+  let pos=8;
+  for(const chunk of chunks){output.set(chunk,pos);pos+=chunk.length;}
+  return new Blob([output],{type:"image/png"});
+}
 document.getElementById("save").addEventListener("click",async()=>{
   const blob=await makeImage(); if(!blob)return alert("画像を作成できませんでした。");
   const url=URL.createObjectURL(blob); const a=document.createElement("a");
-  a.href=url; a.download="Picola-collage.png"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  a.href=url; a.download="Picola-" + (paperSize==="custom" ? "custom" : paperSize) + "-300dpi.png"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 document.getElementById("share").addEventListener("click",async()=>{
   const blob=await makeImage(); if(!blob)return alert("画像を作成できませんでした。");
-  const file=new File([blob],"Picola.png",{type:"image/png"});
+  const file=new File([blob],"Picola-" + (paperSize==="custom" ? "custom" : paperSize) + "-300dpi.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]})) {
     try{await navigator.share({files:[file],title:"Picola"});}
     catch(e){if(e.name!=="AbortError")alert("共有できませんでした。");}
   } else alert("この環境ではファイル共有に対応していません。画像保存をお試しください。");
 });
 setupSplitSelectors();
-draw();
+updatePaperInfo();
+updateCanvasSize();
 </script>
 </body>
 </html>
