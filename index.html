@@ -102,6 +102,19 @@ input[type=text]{width:100%;border:1px solid #dedbd3;border-radius:5px;padding:1
 </div>
 <div class="hint">「−」「＋」ボタンは、写真枠の大きさを5%ずつ、写真の共通倍率を10%ずつ変更します。スライダーでも調整できます。写真を個別に選び、指2本で拡大・縮小することもできます。</div>
 <button type="button" id="resetScale" style="width:100%;margin-top:12px">↺ 倍率を初期値に戻す（100%）</button>
+<div style="border-top:1px solid #e8e4dc;margin-top:18px;padding-top:15px">
+  <div class="label">選択した写真だけを調整</div>
+  <div id="selectedPhotoInfo" class="hint" style="margin:0 0 10px">プレビュー内の写真をタップして選択してください。</div>
+  <div class="control-row">
+    <label for="individualScale">個別の写真倍率</label>
+    <button type="button" class="stepper" id="individualMinus" aria-label="選択した写真を縮小" disabled>−</button>
+    <input id="individualScale" type="range" min="50" max="400" step="1" value="100" disabled>
+    <button type="button" class="stepper" id="individualPlus" aria-label="選択した写真を拡大" disabled>＋</button>
+    <span class="value" id="individualScaleValue">100%</span>
+  </div>
+  <button type="button" id="resetIndividual" style="width:100%;margin-top:6px" disabled>選択した写真を共通倍率に戻す</button>
+  <div class="hint">写真をタップして選択し、スライダーや＋／−でその写真だけ拡大・縮小できます。プレビュー上でドラッグすると位置も調整できます。</div>
+</div>
 </div>
 
 <div class="section">
@@ -132,6 +145,7 @@ const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
 const photosInput=document.getElementById("photos"),captionInput=document.getElementById("caption");
 const rowsInput=document.getElementById("rows"),colsInput=document.getElementById("cols");
 const gridScaleInput=document.getElementById("gridScale"),photoScaleInput=document.getElementById("photoScale");
+const individualScaleInput=document.getElementById("individualScale");
 let photos=[],layout=4,slotCount=4,rows=2,cols=2,bg="#ffffff",stamp="",canvasRatio="4:5",paperSize="L";
 const paperSizes={"L":{width:1051,height:1500,label:"L判",mm:"89 × 127 mm"},"2L":{width:1500,height:2102,label:"2L判",mm:"127 × 178 mm"},"square":{width:1500,height:1500,label:"スクエア",mm:"127 × 127 mm"}};
 let gridScale=1,commonPhotoScale=1,photoTransforms=[],selectedPhotoIndex=-1,activePointers=new Map(),gesture=null;
@@ -145,9 +159,17 @@ function getCellRect(i){const g=getGridGeometry();return{x:g.x0+(i%cols)*(g.cell
 const rotatedPhotoCache=new WeakMap();
 function getDisplayPhoto(image){const rotate=document.getElementById("rotateLandscape").checked;if(!rotate||image.width<=image.height)return image;let rotated=rotatedPhotoCache.get(image);if(!rotated){rotated=document.createElement("canvas");rotated.width=image.height;rotated.height=image.width;const rctx=rotated.getContext("2d");rctx.translate(rotated.width,0);rctx.rotate(Math.PI/2);rctx.drawImage(image,0,0);rotatedPhotoCache.set(image,rotated);}return rotated;}
 function clampPhotoTransform(index,rect,image,transform){const base=Math.max(rect.w/image.width,rect.h/image.height),scale=base*transform.scale,dw=image.width*scale,dh=image.height*scale,maxX=Math.max(0,(dw-rect.w)/2),maxY=Math.max(0,(dh-rect.h)/2);transform.x=Math.max(-maxX,Math.min(maxX,Number(transform.x)||0));transform.y=Math.max(-maxY,Math.min(maxY,Number(transform.y)||0));photoTransforms[index]=transform;return transform;}
+function updateSelectedPhotoControls(){
+const info=document.getElementById("selectedPhotoInfo"),slider=individualScaleInput,minus=document.getElementById("individualMinus"),plus=document.getElementById("individualPlus"),reset=document.getElementById("resetIndividual"),value=document.getElementById("individualScaleValue");
+const valid=selectedPhotoIndex>=0&&selectedPhotoIndex<photos.length&&!!photos[selectedPhotoIndex];
+[slider,minus,plus,reset].forEach(el=>el.disabled=!valid);
+if(!valid){info.textContent="プレビュー内の写真をタップして選択してください。";slider.value="100";value.textContent="100%";return;}
+const current=Math.round((photoTransforms[selectedPhotoIndex]?.scale||commonPhotoScale)*100);
+info.textContent=(selectedPhotoIndex+1)+"枚目の写真を選択中";slider.value=String(Math.max(50,Math.min(400,current)));value.textContent=current+"%";
+}
 function draw(){const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 for(let i=0;i<slotCount;i++){const r=getCellRect(i);ctx.fillStyle="#eeeae2";ctx.fillRect(r.x,r.y,r.w,r.h);if(photos[i]){const img=getDisplayPhoto(photos[i]),t=clampPhotoTransform(i,r,img,photoTransforms[i]||{x:0,y:0,scale:commonPhotoScale}),base=Math.max(r.w/img.width,r.h/img.height),scale=base*t.scale,dw=img.width*scale,dh=img.height*scale;ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();ctx.drawImage(img,r.x+(r.w-dw)/2+t.x,r.y+(r.h-dh)/2+t.y,dw,dh);ctx.restore();if(selectedPhotoIndex===i){ctx.save();ctx.strokeStyle="#8c8172";ctx.lineWidth=Math.max(3,W/180);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore();}}else{ctx.fillStyle="#b7b0a4";ctx.font=Math.max(22,W*.028)+"px sans-serif";ctx.textAlign="center";ctx.fillText("+",r.x+r.w/2,r.y+r.h/2+8);}}
-ctx.textAlign="center";ctx.fillStyle="#45443f";ctx.font=Math.max(24,W*.042)+"px Georgia, serif";if(captionInput.value.trim())ctx.fillText(captionInput.value,W/2,H-72);ctx.font=Math.max(28,W*.044)+"px sans-serif";ctx.fillText(stamp,W-90,H-25);}
+ctx.textAlign="center";ctx.fillStyle="#45443f";ctx.font=Math.max(24,W*.042)+"px Georgia, serif";if(captionInput.value.trim())ctx.fillText(captionInput.value,W/2,H-72);ctx.font=Math.max(28,W*.044)+"px sans-serif";ctx.fillText(stamp,W-90,H-25);updateSelectedPhotoControls();}
 function getPhotoIndexAt(clientX,clientY){const rect=canvas.getBoundingClientRect(),px=(clientX-rect.left)*canvas.width/rect.width,py=(clientY-rect.top)*canvas.height/rect.height;for(let i=0;i<slotCount;i++){const r=getCellRect(i);if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h)return photos[i]?i:-1;}return-1;}
 canvas.addEventListener("pointerdown",e=>{const index=getPhotoIndexAt(e.clientX,e.clientY);if(index===-1)return;canvas.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,index});selectedPhotoIndex=index;if(activePointers.size===1){gesture={type:"drag",index,startX:e.clientX,startY:e.clientY,startTransform:{...photoTransforms[index]}};}else if(activePointers.size===2){const p=Array.from(activePointers.values());if(p[0].index===p[1].index)gesture={type:"pinch",index,startDistance:Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),startScale:photoTransforms[index].scale};}draw();});
 canvas.addEventListener("pointermove",e=>{if(!activePointers.has(e.pointerId)||!gesture)return;const old=activePointers.get(e.pointerId);activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,index:old.index});const t=photoTransforms[gesture.index];if(gesture.type==="drag"&&activePointers.size===1){const rect=canvas.getBoundingClientRect();t.x=gesture.startTransform.x+(e.clientX-gesture.startX)*canvas.width/rect.width;t.y=gesture.startTransform.y+(e.clientY-gesture.startY)*canvas.height/rect.height;}else if(gesture.type==="pinch"&&activePointers.size===2){const p=Array.from(activePointers.values()),distance=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);t.scale=Math.max(.5,Math.min(4,gesture.startScale*distance/gesture.startDistance));}draw();});
@@ -175,6 +197,19 @@ document.getElementById("resetScale").addEventListener("click",()=>{
   updateGridScale();
   updatePhotoScale();
 });
+function setIndividualScale(value){
+  if(selectedPhotoIndex<0||!photos[selectedPhotoIndex])return;
+  const next=Math.max(50,Math.min(400,Math.round(value)));
+  photoTransforms[selectedPhotoIndex]={
+    ...(photoTransforms[selectedPhotoIndex]||{x:0,y:0,scale:commonPhotoScale}),
+    scale:next/100
+  };
+  draw();
+}
+individualScaleInput.addEventListener("input",()=>setIndividualScale(Number(individualScaleInput.value)));
+document.getElementById("individualMinus").addEventListener("click",()=>setIndividualScale((photoTransforms[selectedPhotoIndex]?.scale||commonPhotoScale)*100-10));
+document.getElementById("individualPlus").addEventListener("click",()=>setIndividualScale((photoTransforms[selectedPhotoIndex]?.scale||commonPhotoScale)*100+10));
+document.getElementById("resetIndividual").addEventListener("click",()=>setIndividualScale(commonPhotoScale*100));
 
 document.querySelectorAll("[data-color]").forEach(btn=>btn.addEventListener("click",()=>{bg=btn.dataset.color;document.querySelectorAll("[data-color]").forEach(b=>b.classList.toggle("active",b===btn));draw();}));
 document.querySelectorAll("[data-stamp]").forEach(btn=>btn.addEventListener("click",()=>{stamp=btn.dataset.stamp;document.querySelectorAll("[data-stamp]").forEach(b=>b.classList.toggle("active",b===btn));draw();}));
